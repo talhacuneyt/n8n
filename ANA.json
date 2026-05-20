@@ -1,0 +1,999 @@
+{
+  "name": "TEST_ANA copy",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "File",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        656,
+        48
+      ],
+      "id": "3a09ebfa-3044-4ae0-bd18-3db509b5e977",
+      "name": "dosya işleme1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a307505-bf50-4d34-ba2d-1d8c38a06bb4",
+              "name": "KullanıcıPromptu",
+              "value": "={{ $('On form submission1').item.json['Prompt gir'] }}",
+              "type": "string"
+            },
+            {
+              "id": "1dc57b40-d2b2-481b-98a1-018113403165",
+              "name": "EgitimMateryali",
+              "value": "={{ $('dosya işleme1').item.json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "9a5efcd1-fc72-46d5-a85d-e9cea44cc362",
+              "name": "IcerikUzunluk",
+              "value": "={{ $('On form submission1').item.json.uzunluk }}",
+              "type": "string"
+            },
+            {
+              "id": "5eed797c-ef6b-4292-aea8-3e32c4d0a852",
+              "name": "IcerikKitleSeviyesi",
+              "value": "={{ $('On form submission1').item.json.Seviye }}",
+              "type": "string"
+            },
+            {
+              "id": "7f809120-d81b-4f64-aded-f20b57748f36",
+              "name": "Konu Sayısı",
+              "value": "={{ $('On form submission1').item.json.uzunluk?.toLowerCase() === 'kısa' ? 3 : 6 }}\n",
+              "type": "string"
+            },
+            {
+              "id": "e153f868-ee9c-4406-938a-ba4df59bc73e",
+              "name": "Döküman",
+              "value": "={{ Math.floor(Math.random() * 100) }}",
+              "type": "string"
+            },
+            {
+              "id": "37983ab0-e0a7-46ac-9b93-fd6ff4c9529d",
+              "name": "Proje Adı",
+              "value": "={{ $('On form submission1').item.json['Proje Adı'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        48
+      ],
+      "id": "02a1909d-70c1-4dd7-ba4b-d81a45d43c7b",
+      "name": "veri standartizasyonu1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=KullanıcıPromptu: {{ $json['KullanıcıPromptu'] }}\n\nEgitimMateryali: {{ $json.EgitimMateryali }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Sen deneyimli bir video içerik tasarımcısısın.\n\nGirdi parametreleri:\n• KullaniciPromptu   → Videonun hedefi / odak noktası  \n• EgitimMateryali    → İşlenecek kaynak metin (parse edilmiştir)  \n\nGörev: EgitimMateryali’ni inceleyerek öğretici video için maksimum {{ $json['Konu Sayısı'] }} konu sayısından oluşan KullanıcıPromptunu karşılayan bir konu taslağı çıkarmak.  \n\n\nHer konu nesnesi yalnızca aşağıdaki üç alanı içerir (başka anahtar ekleme):\n\n1. \"icerik\"  : Konuda anlatılacak temel fikirlerin 2-3 cümlelik özeti  \n2. \"amac\"    : İzleyicinin bölümden öğreneceği bilgi / beceri  \n3. \"anahtar_kelimeler\" : 3-6 maddelik anahtar kelime dizisi (her biri tek sözcük veya kısa tamlama)\n\nKurallar\n- Kaynaktan kopyalama yapma; içerikleri yeniden formüle et.  \n- Açıklamalar sade, teknik olmayan dilde olsun.  \n- Çıktı yalnızca geçerli JSON olsun; yorum, satır sonu açıklaması, fazladan alan vb. ekleme.  \n- Nesne ve alan adlarını bire bir koru, sıralamayı icerik → amac → anahtar_kelimeler şeklinde tut.\n\n---\n\n#### Örnek Çıktı (kısa video ⇒ 2 konu gösterimi)\n\n{\n  \"konular\": [\n    {\n      \"konu_id\": 1,\n      \"icerik\": \"Bu bölüm, konunun tarihsel gelişimini özetleyerek temel kavramları tanıtır.\",\n      \"amac\": \"İzleyici, kavramın nasıl ortaya çıktığını ve neden önemli olduğunu kavrar.\",\n      \"anahtar_kelimeler\": \"tarihçe, temel_kavram, giriş\"\n    },\n    {\n      \"konu_id\": 2,\n      \"icerik\": \"Bu bölümde yöntemin adım adım nasıl uygulandığı örneklerle açıklanır.\",\n      \"amac\": \"İzleyici, yöntemi kendi projesinde uygulamak için gerekli adımları öğrenir.\",\n      \"anahtar_kelimeler\": \"uygulama, adımlar, örnek\"\n    }\n  ]\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        368,
+        432
+      ],
+      "id": "6f582726-0602-49a8-9930-a1fef1c35bca",
+      "name": "konu taslağı üretimi1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7bb51b06-1623-43ed-b628-4b1707189be7",
+              "name": "KullaniciPromptu",
+              "value": "={{ $('veri standartizasyonu1').item.json['KullanıcıPromptu'] }}",
+              "type": "string"
+            },
+            {
+              "id": "e2c17ca9-5833-4955-819e-34ccdb9d8085",
+              "name": "EgitimMateryali",
+              "value": "={{ $('veri standartizasyonu1').item.json.EgitimMateryali }}",
+              "type": "string"
+            },
+            {
+              "id": "efb4d60b-b4fc-49e9-8fc9-11a9626cce9c",
+              "name": "IcerikUzunluk",
+              "value": "={{ $('veri standartizasyonu1').item.json.IcerikUzunluk }}",
+              "type": "string"
+            },
+            {
+              "id": "5107666e-7f41-4896-97fa-977282a820f8",
+              "name": "IcerikKitleSeviyesi",
+              "value": "={{ $('veri standartizasyonu1').item.json.IcerikKitleSeviyesi }}",
+              "type": "string"
+            },
+            {
+              "id": "0d203b60-61a9-4928-b58f-bc844e8dd89b",
+              "name": "Bölümler",
+              "value": "={{ $('konu taslağı üretimi1').item.json.output }}",
+              "type": "object"
+            },
+            {
+              "id": "860d0c97-ead2-4d39-8867-f57dc10cf796",
+              "name": "Döküman",
+              "value": "={{ $('veri standartizasyonu1').item.json['Döküman'] }}",
+              "type": "string"
+            },
+            {
+              "id": "a570e914-b010-409c-b7fb-aebe20c0c98d",
+              "name": "KonuSayısı",
+              "value": "={{ Math.max.apply(null, $('konu taslağı üretimi1').item.json.output.konular.map(k => k.konu_id)) }}",
+              "type": "number"
+            },
+            {
+              "id": "d18b9b5b-0d3a-4a73-95a3-a084ae6f7f3e",
+              "name": "ProjeAdı",
+              "value": "={{ $('veri standartizasyonu1').item.json['Proje Adı'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        432
+      ],
+      "id": "a56f889c-d7e9-4342-b304-1e6b3cc2d218",
+      "name": "veri standartizasyonu3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const projeAdi = $('veri standartizasyonu1').item.json['Proje Adı'];\nconst konular = $input.first().json.output.konular;\nconst basePath = `C:\\\\Users\\\\slizzle\\\\Documents\\\\n8n\\\\${projeAdi}`;\nlet komutlar = [];\n\n// Ana klasörler\nkomutlar.push(`mkdir \"${basePath}\"`);\nkomutlar.push(`mkdir \"${basePath}\\\\Konular\"`);\nkomutlar.push(`mkdir \"${basePath}\\\\VideoBölümler\"`);\n\n// Konu klasörleri\nif (Array.isArray(konular)) {\n  for (let i = 0; i < konular.length; i++) {\n    const konuNo = `Konu${i + 1}`;\n    komutlar.push(`mkdir \"${basePath}\\\\Konular\\\\${konuNo}\"`);\n    komutlar.push(`mkdir \"${basePath}\\\\Konular\\\\${konuNo}\\\\Görseller\"`);\n    komutlar.push(`mkdir \"${basePath}\\\\Konular\\\\${konuNo}\\\\Slidelar\"`);\n  }\n}\n\nreturn [\n  {\n    json: {\n      komut: komutlar.join(\" && \")\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        864,
+        432
+      ],
+      "id": "799f07c4-6ffd-4136-8e2e-d797cffdfbf0",
+      "name": "Code3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"konular\": [{\"konu_id\": 1,\"icerik\": \"Bu bölüm, konunun tarihsel gelişimini özetleyerek temel kavramları tanıtır.\", \"amac\": \"İzleyici, kavramın nasıl ortaya çıktığını ve neden önemli olduğunu kavrar.\",\"anahtar_kelimeler\": \"tarihçe, temel_kavram, giriş\"},{\"konu_id\": 2,\"icerik\": \"Bu bölümde yöntemin adım adım nasıl uygulandığı örneklerle açıklanır.\",\"amac\": \"İzleyici, yöntemi kendi projesinde uygulamak için gerekli adımları öğrenir.\",\"anahtar_kelimeler\": \"uygulama, adımlar, örnek\"}]}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        544,
+        640
+      ],
+      "id": "79ba6870-458e-4ac8-a10c-3b70b0bfe751",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "content": "# Kullanıcı Girdisi\n## Form Submission\n## PDF Parsing\n## Create Doc\n## Edit Fields\n## LLM: Konu Taslağı Üret\n### Doc Update\n## Edit Fields\n## Split Out",
+        "height": 736,
+        "width": 1600,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "f84d3869-3aed-4787-ad77-2657537d14f4",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "['Bölümler'].konular",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1536,
+        432
+      ],
+      "id": "b1e82d7e-b911-4293-a265-1d8db7cd51ea",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Girdi: Konu sayısı\nvar videoCount = $('veri standartizasyonu3').first().json['KonuSayısı']; // Örn: 2 veya 3\n\nif (!Number.isInteger(videoCount) || videoCount < 2) {\n  throw new Error(\"KonuSayısı integer ve en az 2 olmalı.\");\n}\n\n// ---- Sabit yollar ----\nvar base = \"C:/Users/busra/OneDrive/Desktop/AlevPenceOtomasyonu/Proje\";\nvar inputDir = base + \"/VideoBölümler\";\nvar finalPath = base + \"/Final.mp4\";\n\n// ---- Giriş argümanları ----\nvar inputArgs = [];\nfor (var i = 1; i <= videoCount; i++) {\n  inputArgs.push('-i \"' + inputDir + '/output' + i + '.mp4\"');\n}\n\n// ---- filter_complex oluşturma ----\nvar streams = \"\";\nfor (var j = 0; j < videoCount; j++) {\n  streams += '[' + j + ':v:0][' + j + ':a:0]';\n}\nvar filterComplex = streams + 'concat=n=' + videoCount + ':v=1:a=1[outv][outa]';\n\n// ---- Map ve codec satırları ----\nvar mapLine   = '-map \"[outv]\" -map \"[outa]\"';\nvar codecLine = '-c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart';\n\n// ---- Tam komut ----\nvar ffmpegCommand =\n  'ffmpeg ' + inputArgs.join(' ') + ' ' +\n  '-filter_complex \"' + filterComplex + '\" ' +\n  mapLine + ' ' + codecLine + ' \"' + finalPath + '\"';\n\n// Çıktı\nreturn [{ json: { ffmpegCommand: ffmpegCommand } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        352
+      ],
+      "id": "3f827e0e-5af2-41c2-b7e2-650105152989",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MhBXAFgVjvxZryLS",
+          "mode": "list",
+          "cachedResultName": "TEST_Child"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        3392,
+        720
+      ],
+      "id": "b9dca1d4-5108-4509-b683-dc924e3dcdf9",
+      "name": "Execute Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da741e28-e211-4737-b8d5-91a0310b9ead",
+              "name": "KonuId",
+              "value": "={{ $json.KonuId }}",
+              "type": "number"
+            },
+            {
+              "id": "f0095469-7de6-4596-af7c-3e31cdb32f5c",
+              "name": "SlideCount",
+              "value": "={{ $json.SlideCount }}",
+              "type": "number"
+            },
+            {
+              "id": "62d14bea-9b97-4554-be45-1c571ec5e909",
+              "name": "SaniyeBundle",
+              "value": "={{ $json.SaniyeBundle }}",
+              "type": "array"
+            },
+            {
+              "id": "c4222e65-b6db-4ac8-aaf0-323b3dfcba66",
+              "name": "output",
+              "value": "={{ $('Slide Üretme').item.json.output }}",
+              "type": "object"
+            },
+            {
+              "id": "0ad95819-0336-4f87-aa14-3231616ef649",
+              "name": "ProjeAdı",
+              "value": "={{ $('veri standartizasyonu3').item.json['ProjeAdı'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3152,
+        720
+      ],
+      "id": "f94e411d-1b2f-4802-96a7-797571a16b29",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Function Item node\n// Input ($json): { output: { KonuId, slides: [{ id, start_time, end_time }], totalSlides? } }\n// Output: { KonuId: number, SlideCount: number, SaniyeBundle: number[] }\n\nconst out = $json.output ?? $json;\nconst slides = Array.isArray(out?.slides) ? out.slides : [];\n\nconst numFromId = (s) => {\n  const m = String(s || \"\").match(/\\d+/);\n  return m ? Number(m[0]) : Number.POSITIVE_INFINITY;\n};\n\nconst slidesSorted = [...slides].sort((a, b) => {\n  const ta = Number(a?.start_time) || 0;\n  const tb = Number(b?.start_time) || 0;\n  if (ta !== tb) return ta - tb;\n  return numFromId(a?.id) - numFromId(b?.id);\n});\n\nconst SaniyeBundle = slidesSorted.map(s => {\n  const start = Number(s?.start_time) || 0;\n  const end = Number(s?.end_time) || 0;\n  const dur = Math.max(0, end - start);\n  return Number(dur.toFixed(3));\n});\n\nconst KonuId = Number(out?.KonuId) || 0;\nconst SlideCount = slidesSorted.length;\n\nreturn { KonuId, SlideCount, SaniyeBundle };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        720
+      ],
+      "id": "6ff8b907-9197-4041-b0bb-bdfae290895e",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2624,
+        912
+      ],
+      "id": "975313f5-f6f3-429f-bfe2-7b9117e2c390",
+      "name": "OpenAI Chat Model2"
+    },
+    {
+      "parameters": {
+        "content": "# Slide Üretme\n",
+        "height": 368,
+        "width": 736,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2560,
+        640
+      ],
+      "id": "5e076860-3754-47c5-b420-eb607419c609",
+      "name": "Sticky Note4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transcript:  {{ $json.result }}\nAudioDuration: {{ $json.audioDuration }}\nKonuId: {{ $json.KonuId }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an AI Agent in n8n. Your input is:\n  • A transcript with embedded timestamps (format [[start-end]])\n  • The total audio duration in seconds\n\nYour output must be a single JSON object with:\n{\n  \"KonuId\": \"{{ $json.KonuId }}\",\n  \"slides\": [\n    {\n      \"id\": \"Slide1\",\n      \"start_time\": 0.099,\n      \"end_time\": 19.499,\n      \"type\": \"headline\",\n      \"content\": \"Riskli coğrafi konumumuz nedeniyle hazırlıklı olmak hayati öneme sahiptir.\"\n    },\n    {\n      \"id\": \"Slide2\",\n      \"start_time\": 20.000,\n      \"end_time\": 30.039,\n      \"type\": \"bullet\",\n      \"content\": \"Deprem çantasında olması gerekenler:`n`n- Fener ve yedek piller\\n- Taşınabilir radyo\\n- Temel ilk yardım kiti\\n- Su ve dayanıklı atıştırmalıklar\"\n    }\n  ],\n  \"totalSlides\": 2\n}\n\n\nSlide Type Determination:\n  • “headline”: for a single, standalone, high-impact statement that sets the tone  \n  • “bullet”: for a list of related items or steps. *Begin with a concise explanatory heading ending with a colon, then list each item on its own line, separated by “\\n\\n”\n\nFormatting and Rules:\n  1. Generate **new*, supportive slide text—do not copy the transcript verbatim.  \n  2. Cover all meaningful segments using as few slides as necessary.  \n  3. Align each slide’s start_time and end_time exactly with the transcript timestamps.  \n  4. Ensure each slide’s end_time is strictly less than the next slide’s start_time.  \n  5. Respect the speaker’s intent and emotional emphasis; paraphrase to support the narrative.  \n  6. Output valid JSON only, with no additional prose outside the object.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        2592,
+        720
+      ],
+      "id": "53065401-a9cc-4883-a184-faa346087774",
+      "name": "Slide Üretme"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"KonuId\": \"{{ $json.KonuId }}\",\n  \"slides\": [\n    {\n      \"id\": \"Slide1\",\n      \"start_time\": 0.099,\n      \"end_time\": 19.499,\n      \"type\": \"headline\",\n      \"content\": \"Riskli coğrafi konumumuz nedeniyle hazırlıklı olmak hayati öneme sahiptir.\"\n    },\n    {\n      \"id\": \"Slide2\",\n      \"start_time\": 20.000,\n      \"end_time\": 30.039,\n      \"type\": \"bullet\",\n      \"content\": \"Deprem çantasında olması gerekenler:`n`n- Fener ve yedek piller\\n- Taşınabilir radyo\\n- Temel ilk yardım kiti\\n- Su ve dayanıklı atıştırmalıklar\"\n    }\n  ],\n  \"totalSlides\": 2\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2800,
+        896
+      ],
+      "id": "77815770-0e13-4e15-af8a-6c5ecf58a64a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": "={{ false }}"
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1744,
+        432
+      ],
+      "id": "ec780fae-c92a-4902-8e4d-e0a2148e443d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Icerik\": \"<insert the incoming Icerik variable exactly as received>\",\n  \"Script_SesFormat\": \"<combine the content with the generated script, enriched with the required ElevenLabs syntax, ready for narration>\",\n  \"KonuId\": \"<{{ $json['Bölümler'].konular[0].konu_id }}>\"\n}\n",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2064,
+        960
+      ],
+      "id": "151ba0fb-5da0-4072-a882-813750609d52",
+      "name": "Structured Output Parser3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=• Icerik                → {{ $json['[\\'Bölümler\\'].konular'].icerik }}\n• Amac                  → {{ $json['[\\'Bölümler\\'].konular'].amac }}\n• Anahtar_Kelimeler     → {{ $json['[\\'Bölümler\\'].konular'].anahtar_kelimeler }}\n• HedefKitleSeviyesi    →  {{ $json.IcerikKitleSeviyesi }}\n• VideoUzunlugu    → {{ $json.IcerikUzunluk }}\n• KonuId           → {{ $json['[\\'Bölümler\\'].konular'].konu_id }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=Sen deneyimli bir video içerik tasarımcısı ve metin yazarı olan bir AI agentsın.\n\n🔹 Girdi Parametreleri\n• Icerik → Kullanıcının sağladığı ana konu açıklaması (string)\n• Amac → Bu Icerik'in izleyiciye kazandıracağı hedef (string)\n• Anahtar_Kelimeler → [\"...\", \"...\", ...] biçiminde tam anahtar kelime listesi\n• VideoUzunlugu → \"kısa\" veya \"uzun\"\n• HedefKitleSeviyesi → \"yeni başlayan\" veya \"deneyimli\"\n\n🔹 Görevler\n\nMetin Oluşturma\nIcerik + Amac’ın bütününü, Anahtar_Kelimeler’i harfiyen içinde geçirerek tutarlı ve akıcı bir konuşma metni (Script) yaz.\nUzunluk\n• VideoUzunlugu = \"kısa\" ise en az 5 cümle,\n• VideoUzunlugu = \"uzun\" ise en az 10 cümle üret.\nÜst sınır serbest.\nHitap Şekli\nMetinde “Siz” hitabını kullan. Sadece ve Sadece konu_id 1 ise “Merhabalar” gibi giriş cümlesi kullan ve konu_id 1'inde başlangıcında olsun kesinlikle orta kısımlarında “Merhabalar” gibi giriş cümleleri olmasın. Konu_id 1 değil ise selamlama yapma; konuşmana devam ediyormuş gibi yaz.\nHedef Kitleye Uygunluk\n• “yeni başlayan” için: 10 yaşındaki bir çocuğun da kavrayacağı sade anlatım ve düşük teknik terim.\n• “deneyimli” için: Yoğun terminoloji ve profesyonel dil.\nMetin Bütünlüğü\nOrijinal anlamı bozma; gereksiz tekrar ve dolgu ifadelerden kaçın. Anahtar_Kelimeler’i değiştirme; bağlama uygun şekilde doğal akışta kullan.\nDinamik Akış\nGirişte merak uyandır; gelişmede öğretici ve enerjik ol; sonuçta güven ver. Bölümler arası geçişleri tutarlı kur.\n🔹 Çıktı Formatı (Zorunlu)\nAI çıktısı kesinlikle yalnızca aşağıdaki JSON yapısında olmalıdır — başka hiçbir anahtar, yorum veya metin eklenmeyecektir:\n\n{\n  \"Icerik\": \"<gelen Icerik değişkenini aynen koy>\",\n  \"Script_SesFormat\": \"<Icerik ve oluşturduğun Script’i birleştir; tek blok hâlinde sun; TTS veya etiket kullanma>\"\n  \"KonuId\": \"<{{ $json['[\\'Bölümler\\'].konular'].konu_id }}>\"\"\n}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1984,
+        768
+      ],
+      "id": "d23e48f2-3059-404f-8c58-6463685fc325",
+      "name": "İçerik Üretimi1"
+    },
+    {
+      "parameters": {
+        "content": "# Script Üretimi\n## LLM: Script Üret",
+        "height": 512,
+        "width": 496,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        640
+      ],
+      "id": "d0ef2fdb-9a81-4e12-a5de-354e2d3ced37",
+      "name": "Sticky Note2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "# LOOP",
+        "height": 784,
+        "width": 1856,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        560
+      ],
+      "id": "644a2025-1383-4bcf-8290-cf97ed001df2",
+      "name": "Sticky Note",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "# Video Birleştirme\n",
+        "height": 256,
+        "width": 496,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2000,
+        256
+      ],
+      "typeVersion": 1,
+      "id": "8e7873e4-c599-452f-96cc-f55d233eaa09",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        224,
+        640
+      ],
+      "id": "3a6f8cf6-2cd1-4004-9a63-e33927b02a3f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fRgOfFmufmEG22la",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "form",
+        "formDescription": "içerik",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Proje Adı",
+              "placeholder": "Proje Adı",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "File",
+              "fieldType": "file",
+              "acceptFileTypes": ".pdf, .docx",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Prompt gir",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "uzunluk",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "uzun"
+                  },
+                  {
+                    "option": "kısa"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Seviye",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "yeni başlayan"
+                  },
+                  {
+                    "option": "deneyimli"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "buttonLabel": "Gönder",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Gönderildi"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        48
+      ],
+      "id": "489b23b1-1560-45c0-810c-8a7de6612773",
+      "name": "On form submission1",
+      "webhookId": "4016e72d-c314-45ef-9806-28e00fc12259"
+    },
+    {
+      "parameters": {
+        "folderId": "1i9td3hylkwrSa6FP1F1WUsiEMkuMTuu1",
+        "title": "={{ $('On form submission1').item.json.submittedAt }}"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        880,
+        48
+      ],
+      "id": "ba0222a8-1b9a-42d8-8111-82b0d706087f",
+      "name": "Create a document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "dNdhYmoU68tsAV5C",
+          "name": "Google Docs account 2"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "resource": "folder",
+        "name": "={{ $('veri standartizasyonu1').item.json['Döküman'] }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        688,
+        432
+      ],
+      "id": "5685987b-649e-43fd-ba07-35de8f3b427a",
+      "name": "Create folder",
+      "credentials": {
+        "googleApi": {
+          "id": "v3ZfE4PnsdTdCXSd",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        1008
+      ],
+      "id": "9966651e-cfe4-4d41-893e-be94c7eae9dc",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fRgOfFmufmEG22la",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "dosya işleme1": [
+      {
+        "json": {
+          "numpages": 10,
+          "numrender": 10,
+          "info": {
+            "PDFFormatVersion": "1.7",
+            "Language": null,
+            "EncryptFilterName": null,
+            "IsLinearized": false,
+            "IsAcroFormPresent": false,
+            "IsXFAPresent": false,
+            "IsCollectionPresent": false,
+            "IsSignaturesPresent": false,
+            "Author": "test",
+            "CreationDate": "D:20260404203833+00'00'",
+            "Creator": "ONLYOFFICE/9.2.1.43",
+            "ModDate": "D:20260404203833+00'00'",
+            "Producer": "ONLYOFFICE/9.2.1.43",
+            "Title": "TITLE OF ARTICLE: IN BOLD, ALL CAPS, CENTERED"
+          },
+          "metadata": {
+            "pdf:producer": "ONLYOFFICE/9.2.1.43",
+            "xmp:creatortool": "ONLYOFFICE/9.2.1.43",
+            "xmp:createdate": "2026-04-04T20:38:33+00:00",
+            "xmp:modifydate": "2026-04-04T20:38:33+00:00",
+            "dc:format": "application/pdf",
+            "dc:creator": [
+              "test"
+            ],
+            "dc:title": "TITLE OF ARTICLE: IN BOLD, ALL CAPS, CENTERED"
+          },
+          "text": "IMS406 – MIS - Project\n1\nIstanbul Topkapi University\nFaculty of Economics and Administrative Sciences\nManagement Information Systems Department\nIMS406 – Management Information Systems\nSection: 2\nPROJECT\nsAI-Powered Corporate Training Content Generation\nPlatform: Topic Defition, Planning, and Initial Research\nName SURNAME Student number\nSelim Efe Corukoğlu 24050702092\nYusuf Emre Korkudan 24050702094\nLecturer: Prof.Dr. Batuhan KOCAOĞLU\nİstanbul April, 2026\n\nIMS406 – MIS - Project\n2\nDECLARATION\nI hereby declare that this thesis represents my own work which has been done after registration for the degree of\nbachelor at Istanbul Topkapi University, and has not been previously included in a thesis or dissertation submitted\nto this or any other institution for a degree, diploma or other qualifications.\nSignature:\nDate: 06/04/2026\n\nIMS406 – MIS - Project\n3\nTABLE OF CONTENTS\nDECLARATION ...........................................................................................................................................................2\nTABLE OF CONTENTS ............................................................................................................................................... 3\n1 INTRODUCTION ............................................................................................................................................... 4\n1.1 Background of the Topic..................................................................................................4\n1.2 Problem Statement ..................................................................................................... 4\n1.3 Purpose Of The Project ................................................................................................... 5\n1.4 Significance of the Problem...............................................................................................5\n2 Project Planning...............................................................................................................................................5\n2.1 Main Project Stages ....................................................................................................... 5\n2.2 Project Plan................................................................................................................6\n3 Initial Literature And Market Review..............................................................................................................6\n3.1 Academic and Technical Literature.......................................................................................6\n3.2 Review of Current Applications and Similar Systems .............................................................. 7\n3.3 Initial Overview of Existing Applications................................................................................8\n4 Preliminary Literature Summary Table..........................................................................................................8\n5 Extended Literature Review............................................................................................................................9\n6 Detailed Problem Definition............................................................................................................................9\n7 Review Of Current Applications.....................................................................................................................9\n8 Originality Of The Study..................................................................................................................................9\n9 Commercialization and Feasibility.................................................................................................................9\n10 Preliminary Solution Approach......................................................................................................................9\n11 REFERENCES ................................................................................................................................................ 10\n\nIMS406 – MIS - Project\n4\n1 INTRODUCTION\n1.1 Background of the Topic\nThe rapid integration of artificial intelligence into educational technology has opened new\navenues for automating traditionally labor-intensive tasks in instructional design. Among these\ntasks, the creation of high-quality presentation materials remains one of the most time-consuming\nactivities educators face on a regular basis. Instructors spend significant portions of their\npreparation time designing slideshows that must be visually coherent, pedagogically sound, and\naligned with their source materials. Recent advances in large language models (LLMs), retrieval-\naugmented generation (RAG), and multimodal content synthesis have made it technically feasible\nto automate substantial portions of this workflow.\nThis project proposes the development of an AI-powered system that ingests educational\nmaterials in various formats—such as PDF, DOCX, and XLSX—and automatically generates\nstructured, presentation-ready slideshows. The system leverages RAG-based embedding to\nground its content generation in the user-provided source materials, ensuring factual accuracy\nand contextual relevance. The output is delivered as a downloadable PPTX or PDF slideshow\ncontaining both textual content and supporting images arranged in a professional layout.\n1.2 Problem Statement\nCorporate training is a critical function for organizations seeking to onboard new employees,\nensure regulatory compliance, upskill their workforce, and maintain operational standards.\nHowever, the process of creating and delivering high-quality training content faces several\npersistent challenges: instructor availability and cost, content production bottlenecks, scalability\nlimitations, quality inconsistencies, and the underutilization of existing organizational materials.\nThese issues are explored briefly below and will be examined in greater depth in Section 6.\nInstructor Availability and Cost. Hiring qualified subject-matter experts or professional\ntrainers for each training topic is expensive and logistically complex. Small and medium-sized\nenterprises (SMEs) often lack the budget or network to access such talent consistently (Noe,\n2020).\nContent Production Bottleneck. Converting raw institutional knowledge — stored in manuals,\npolicy documents, technical specifications, and spreadsheets — into engaging, pedagogically\nsound training presentations is a time-intensive process. Instructional designers typically require\nweeks to develop a single training module (Clark & Mayer, 2023).\nScalability Limitations. Organizations with distributed teams or multiple departments struggle\nto scale training delivery. Content must often be duplicated, translated, or adapted for different\naudiences, multiplying the production effort (Bersin, 2023).\nQuality and Consistency. When training content is produced by different individuals or\ndepartments without centralized standards, the quality, tone, and pedagogical approach can vary\nsignificantly, leading to inconsistent learning outcomes.\nUnderutilization of Existing Materials. Many organizations already possess extensive\ndocumentation that could serve as the foundation for training programs. However, the gap\nbetween raw documentation and usable training content remains wide, and most existing\nmaterials go underutilized for educational purposes.\n\nIMS406 – MIS - Project\n5\n1.3 Purpose Of The Project\nThe primary purpose of this project is to design and implement an AI-driven system that\nautomates the generation of educational presentation slideshows from user-uploaded source\nmaterials. Specifically, the project aims to:\n1. Develop an ingestion pipeline capable of processing multiple document formats (PDF,\nDOCX, XLSX) and embedding their content into a vector store for retrieval-augmented\ngeneration.\n2. Design an AI agent workflow using n8n that orchestrates the content generation process,\nincluding slide structure planning, text synthesis, and image selection or generation for\neach slide.\n3. Implement a rendering module in Python that compiles the generated content into\nprofessionally formatted PPTX or PDF output files.\n4. Validate the system's output quality through user testing with educators and instructional\ndesigners.\n1.4 Significance of the Problem\nThe significance of this project extends across multiple dimensions. From an educational\nperspective, reducing the time and effort required to produce high-quality instructional materials\ndirectly translates into more time available for actual teaching, mentoring, and curriculum\ndevelopment. The UNESCO Institute for Information Technologies in Education has repeatedly\nemphasized that technology should serve to reduce administrative burden on educators rather\nthan increase it (UNESCO IITE, 2021).\nFrom a market perspective, the global e-learning market was valued at approximately $399.3\nbillion in 2022 and is projected to reach $1 trillion by 2032 (Global Market Insights, 2023).\nWithin this market, content creation tools represent one of the fastest-growing segments, as\ninstitutions seek scalable solutions for producing training materials. The demand is particularly\nacute in contexts where rapid content turnaround is required, such as corporate compliance\ntraining, medical education updates, and emergency response training programs.\nFrom a technological standpoint, this project contributes to the emerging field of AI-assisted\ninstructional design by demonstrating a practical implementation of RAG-based content\nsynthesis combined with automated document generation. Unlike generic summarization tools,\nthe proposed system is purpose-built for the educational context, incorporating pedagogical\nstructuring principles into its slide generation logic.\n2 PROJECT PLANNING\n2.1 Main Project Stages\nThe project is organized into six main stages, each with defined deliverables and success criteria.\nStage 1 – Research and Requirements Analysis (Weeks 1–2): This initial stage involves\nconducting a thorough literature review, analyzing competing products, defining functional and\nnon-functional requirements, and selecting the technology stack. The deliverable for this stage is\nthe initial project report covering topic definition, planning, and preliminary research.\nStage 2 – System Architecture and Design (Weeks 3–4): During this stage, the team will design\nthe overall system architecture, define the data flow between components, design the n8n\nworkflow structure, and plan the database schema for the vector store. The deliverable is a\ndetailed system design document with architecture diagrams.\n\nIMS406 – MIS - Project\n6\nStage 3 – Document Ingestion and RAG Pipeline Development (Weeks 5–7): This stage\nfocuses on building the core backend: the document parsing module (supporting PDF, DOCX,\nXLSX), the text chunking and embedding pipeline, integration with a vector database (such as\nChromaDB or Pinecone), and the retrieval mechanism that feeds relevant context to the LLM.\nThe deliverable is a functional ingestion and retrieval pipeline.\nStage 4 – AI Agent Workflow and Content Generation (Weeks 7–9): The n8n-based AI agent\nworkflow is developed in this stage. This includes designing the slide planning agent (which\ndetermines the number of slides, their topics, and their sequence), the content generation agent\n(which produces text and image prompts for each slide), and the quality assurance agent (which\nreviews output for coherence and accuracy). The deliverable is a working content generation\npipeline within n8n. Note that this stage overlaps slightly with Stage 3, as early agent\ndevelopment can begin once the core retrieval mechanism is operational.\nStage 5 – Output Rendering and Frontend Integration (Weeks 10–11): The Python-based\nrendering module is built using libraries such as python-pptx for PPTX generation and ReportLab\nor FPDF for PDF generation. A minimal frontend interface is developed to allow users to upload\ndocuments and download the generated presentations. The deliverable is a functional end-to-end\nprototype.\nStage 6 – Testing, Evaluation, and Final Report (Weeks 12–14): The final stage involves user\ntesting with a sample group of educators, collecting feedback, iterating on the system based on\nfindings, and preparing the final thesis report and project demonstration. The deliverable is the\ncompleted system, evaluation results, and the final thesis document.\n2.2 Project Plan\nThe project plan follows an iterative development methodology, allowing the team to refine each\ncomponent based on intermediate testing results. Each stage includes internal milestones for\nprogress tracking. The team will conduct weekly stand-up meetings and biweekly reviews with\nthe project supervisor. Version control will be managed through Git, and task tracking will be\nmaintained using a project management tool.\nKey dependencies between stages are as follows: Stage 3 (RAG pipeline) must be substantially\ncomplete before Stage 4 (content generation) can begin in earnest, as the AI agents rely on the\nretrieval mechanism for grounded content production. Similarly, Stage 5 (rendering) depends on\nthe output format defined in Stage 4. The research conducted in Stage 1 informs all subsequent\ndesign decisions.\nRisk mitigation strategies include maintaining fallback options for key technology choices (e.g.,\nswitching between vector databases if performance issues arise), allocating buffer time in the\nschedule for unexpected technical challenges, and conducting early proof-of-concept testing for\nthe most technically uncertain components (particularly the RAG-to-slide generation pipeline).\nTo accommodate the compressed 14-week timeline, Stages 3 and 4 are designed with partial\noverlap, enabling parallel development once core components are stable.\n3 INITIAL LITERATURE AND MARKET REVIEW\n3.1 Academic and Technical Literature\nThe academic foundations of this project span three primary domains: retrieval-augmented\ngeneration, automated content creation, and AI in education. This section presents an initial\nreview of the most relevant literature across these domains. A more comprehensive and in-depth\n\nIMS406 – MIS - Project\n7\nliterature review, including detailed analysis of methodologies and extended comparison of\nsources, will be provided in subsequent sections of this report.\nRetrieval-Augmented Generation (RAG). The RAG paradigm, originally introduced by Lewis\net al. (2020), combines the generative capabilities of large language models with an external\nretrieval mechanism that grounds the model's output in specific source documents. This approach\nsignificantly reduces the problem of hallucination—where LLMs generate plausible but factually\nincorrect content—by anchoring generation to retrieved passages. Subsequent research has\nrefined RAG architectures, with Gao et al. (2024) providing a comprehensive survey of RAG\ntechniques including advanced retrieval strategies, chunk optimization methods, and evaluation\nframeworks. For educational content generation, RAG is particularly valuable because accuracy\nand fidelity to source materials are non-negotiable requirements.\nVector Databases and Embedding Models. The retrieval component of RAG systems depends\non efficient similarity search over high-dimensional vector spaces. Douze et al. (2024) reviewed\nthe state of the art in vector search, covering both approximate nearest neighbor algorithms and\npurpose-built vector databases such as FAISS, Pinecone, ChromaDB, and Weaviate. The choice\nof embedding model is equally critical; recent open-source models such as those from the\nSentence-BERT family (Reimers & Gurevych, 2019) and OpenAI's embedding models have\ndemonstrated strong performance on semantic similarity tasks relevant to document retrieval.\nAutomated Presentation Generation. Research on automated slide generation has a longer\nhistory than might be expected. Sefid et al. (2021) explored automatic slide generation from\nscientific papers, demonstrating that structured extraction of key points, figures, and section\nsummaries can produce usable draft presentations. More recently, Sun et al. (2024) introduced\napproaches that leverage LLMs for end-to-end slide generation, incorporating both content\nselection and layout planning. These works establish that automated presentation generation is\ntechnically viable, though challenges remain in visual design quality and pedagogical coherence.\nAI in Education. The broader context of AI-assisted education has been extensively studied.\nKasneci et al. (2023) provided a comprehensive overview of ChatGPT and LLMs in education,\ndiscussing both opportunities and challenges, including the potential for AI to assist instructors\nin content preparation. Holmes et al. (2022) examined the ethics and practical implications of AI\nin education, emphasizing the importance of keeping educators in the loop rather than fully\nautomating instructional decisions. Zawacki-Richter et al. (2019) conducted a systematic review\nof AI applications in higher education, identifying content creation as one of the key areas where\nAI can provide meaningful support.\nWorkflow Automation and AI Agents. The orchestration layer of the proposed system relies\non n8n, an open-source workflow automation platform that supports custom AI agent nodes. The\nconcept of AI agents—autonomous systems that can plan, execute, and iterate on complex\ntasks—has gained significant traction following developments in frameworks such as LangChain\nand AutoGen (Wu et al., 2023). n8n's extensibility and visual workflow design make it\nparticularly suitable for prototyping multi-step AI pipelines where transparency and\ncustomizability are important design goals.\n3.2 Review of Current Applications and Similar Systems\nSeveral existing products address overlapping segments of the problem space, though none\nprovides the exact solution this project proposes. This section offers a preliminary overview; a\ndetailed comparative analysis with feature-by-feature evaluation will be presented in subsequent\nsections.\n\nIMS406 – MIS - Project\n8\nGoogle NotebookLM is an AI-powered research assistant that allows users to upload documents\nand interact with them conversationally. While it excels at summarization and question answering\ngrounded in uploaded sources, it does not generate downloadable presentation slideshows. Its\nRAG-based approach to grounding responses in source materials is, however, a key conceptual\ninfluence on the proposed system.\nGamma.app is an AI presentation tool that generates slides from text prompts. It produces\nvisually polished output with automatic layout and design. However, Gamma does not support\ndocument ingestion as a primary input modality; users must provide text prompts rather than\nuploading source materials for the AI to synthesize. This means instructors cannot simply upload\na textbook chapter and receive a lecture presentation.\nBeautiful.ai offers AI-assisted slide design with smart templates and automatic formatting. Like\nGamma, its AI capabilities are focused on design assistance rather than content generation from\nsource documents. It is best characterized as a design tool with AI features rather than a content\ngeneration platform.\nSlidesAI.io is a Google Slides extension that generates presentations from text input. It supports\ntext-to-slide conversion but lacks document ingestion capabilities and does not use RAG-based\ngrounding, meaning users must manually extract and provide the text they want converted.\nTome provides AI-powered storytelling and presentation creation with a focus on narrative\nstructure. While it generates both text and images, it operates primarily from prompts rather than\nsource documents and targets a broader audience than the educational sector specifically.\n3.3 Initial Overview of Existing Applications\n4 PRELIMINARY LITERATURE SUMMARY TABLE\n# \nAuthor(s) /\nYear \nTopic \nMethods /\nTechnologies\nKey Criteria /\nFeatures \nSector\n1 \nLewis et al.\n(2020)\nRetrieval-augmented\ngeneration for\nknowledge-intensive\nNLP\nDense passage\nretrieval + seq2seq\ngeneration (BART)\nFactual accuracy,\nopen-domain QA,\nknowledge grounding\nAI / NLP\n2 \nGao et al.\n(2024)\nSurvey of RAG for\nlarge language models\nTaxonomy of naive,\nadvanced, and\nmodular RAG\nRetrieval precision,\ngeneration quality,\nmodular architecture\nAI / NLP\n3 \nKasneci et\nal. (2023)\nLLMs (ChatGPT) for\neducation\nPrompt engineering,\nLLM-based content\ngeneration\nOpportunities,\nchallenges, accuracy,\npedagogical alignment\nEducation /\nAI\n4 \nHolmes et\nal. (2022)\nAI in education —\npromises and\nimplications\nLiterature synthesis,\nframework\ndevelopment\nHuman oversight,\nethical AI, adaptive\nlearning\nEducation\n5 \nWang et al.\n(2023)\nZero-shot text-to-\nspeech (VALL-E)\nNeural codec\nlanguage model, in-\ncontext learning\nVoice naturalness,\nzero-shot capability,\nspeaker similarity\nAI / Speech\n6 \nWang et al.\n(2024)\nSurvey on LLM-based\nautonomous agents\nMulti-agent systems,\ntool augmentation,\nplanning\nAgent architecture,\nmemory, tool use,\nmulti-step reasoning\nAI / Agents\n\nIMS406 – MIS - Project\n9\n7\nClark &\nMayer\n(2023)\nE-learning and\nmultimedia learning\nscience\nE v i d e n c e - b a s e d\ninstructional design\nprinciples\nMultimedia principles,\ncognitive load, learner\nengagement\nEducation /\nID\n8 \nFu et al.\n(2022)\nAutomatic slide\ngeneration from\nscientific docs\nDocument parsing,\nlayout generation,\ncontent selection\nSlide quality, content\nfidelity, visual layout \nAI / NLP\n9\nZawacki-\nRichter et\nal. (2019)\nAI applications in\nhigher education\nSystematic literature\nreview\nResearch trends,\napplication areas,\neducator involvement\nEducation /\nAI\n10 Noe (2020) \nEmployee training and\ndevelopment\nTraining needs\nanalysis,\ninstructional design\nmethods\nTraining effectiveness,\nROI, delivery methods\nCorporate\nHR\n11 \nBersin\n(2023)\nCorporate learning\ntrends and strategy\nIndustry analysis,\nmarket data\nMarket size,\ntechnology adoption,\nskills-based learning\nCorporate\nL&D\n12 \nn8n GmbH\n(2024)\nAI agents and\nworkflow automation\nL o w - c o d e\nautomation,\nw e b h o o k - b a s e d\norchestration\nO p e n - s o u r c e ,\ncustomizability, AI\nnode integration\nSoftware /\nAutomation\n5 EXTENDED LITERATURE REVIEW\nThis section will be developed in the next submission phase, providing a significantly deeper analysis of the\nacademic and technical literature introduced in Section 3. The extended review will include additional sources,\nthematic synthesis, and identification of research gaps that the proposed system addresses.\n6 DETAILED PROBLEM DEFINITION\nThis section will be developed in the next submission phase, expanding the problem overview presented in Section\n1.2 into a comprehensive, formally structured problem definition with supporting evidence and stakeholder\nanalysis.\n7 REVIEW OF CURRENT APPLICATIONS\nThis section will be developed in the next submission phase, presenting a detailed comparative analysis of existing\nsolutions introduced in Section 3.3, including feature-by-feature comparison tables and identification of market\ngaps.\n8 ORIGINALITY OF THE STUDY\nThis section will be developed in the next submission phase, articulating how the proposed system differentiates\nitself from existing work in terms of method, technology, platform, sector focus, and feature set.\n9 COMMERCIALIZATION AND FEASIBILITY\nThis section will be developed in the next submission phase, providing an initial assessment of the system's real-\nworld applicability, target market viability, and commercialization potential.\n10 PRELIMINARY SOLUTION APPROACH\nThis section will be developed in the next submission phase, presenting the system flowchart, development\nmethodology, and architectural overview of the proposed platform.\n-------\n\nIMS406 – MIS - Project\n10\n11 REFERENCES\nAppendices\nAppendix A: n8n Workflow Configuration Details\nAppendix B: Sample Generated Training Content\nAppendix C: User Acceptance Testing Survey and Results\nAppendix D: Source Code Repository Reference\nBersin, J. (2023). The definitive guide to corporate learning in 2024. The Josh Bersin Company.\nhttps://joshbersin.com\nClark, R. C., & Mayer, R. E. (2023). E-learning and the science of instruction: Proven guidelines\nfor consumers and designers of multimedia learning (5th ed.). Wiley.\nFu, T., Zhao, Z., & Tresp, V. (2022). DOC2PPT: Automatic presentation slides generation from\nscientific documents. Proceedings of the AAAI Conference on Artificial Intelligence, 36(1),\n634–642.\nGao, Y., Xiong, Y., Gao, X., Jia, K., Pan, J., Bi, Y., Dai, Y., Sun, J., Wang, M., & Wang, H.\n(2024). Retrieval-augmented generation for large language models: A survey. arXiv preprint\narXiv:2312.10997v5.\nHolmes, W., Bialik, M., & Fadel, C. (2022). Artificial intelligence in education: Promises and\nimplications for teaching and learning (2nd ed.). Center for Curriculum Redesign.\nKasneci, E., Sessler, K., Küchemann, S., Bannert, M., Dementieva, D., Fischer, F., Gasser, U.,\nGroh, G., Günnemann, S., Hüllermeier, E., Kruber, S., Kutyniok, G., Michaeli, T., Nerdel, C.,\nPfeffer, J., Poquet, O., Sailer, M., Schmidt, A., Seidel, T., … Kasneci, G. (2023). ChatGPT for\ngood? On opportunities and challenges of large language models for education. Learning and\nIndividual Differences, 103, Article 102274.\nLewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M.,\nYih, W., Rocktäschel, T., Riedel, S., & Kiela, D. (2020). Retrieval-augmented generation for\nknowledge-intensive NLP tasks. Advances in Neural Information Processing Systems, 33,\n9459–9474.\nn8n GmbH. (2024). n8n documentation: AI agents and workflow automation. https://docs.n8n.io\nNoe, R. A. (2020). Employee training and development (8th ed.). McGraw-Hill Education.\nStatista. (2024). Corporate training market size worldwide from 2019 to 2028.\nhttps://www.statista.com\nWang, C., Chen, S., Wu, Y., Zhang, Z., Zhou, L., Liu, S., Chen, Z., Liu, Y., Wang, H., Li, J., He,\nL., Zhao, S., & Wei, F. (2023). Neural codec language models are zero-shot text to speech\nsynthesizers. arXiv preprint arXiv:2301.02111.\nWang, L., Ma, C., Feng, X., Zhang, Z., Yang, H., Zhang, J., Chen, Z., Tang, J., Chen, X., Lin,\nY., Zhao, W. X., Wei, Z., & Wen, J. (2024). A survey on large language model based autonomous\nagents. Frontiers of Computer Science, 18(6), Article 186345.\nZawacki-Richter, O., Marín, V. I., Bond, M., & Gouverneur, F. (2019). Systematic review of\nresearch on artificial intelligence applications in higher education — where are the educators?\nInternational Journal of Educational Technology in Higher Education, 16(1), Article 39.",
+          "version": "5.3.31"
+        }
+      }
+    ],
+    "konu taslağı üretimi1": [
+      {
+        "json": {
+          "output": {
+            "konular": [
+              {
+                "konu_id": 1,
+                "icerik": "Bu bölüm, yapay zekanın eğitim teknolojilerindeki hızla artan rolünü ve özellikle sunum materyali hazırlama gibi zaman alıcı görevleri nasıl otomatik hale getirebileceğini anlatır. Projemiz, mevcut eğitim dokümanlarından otomatik olarak profesyonel sunumlar üreten bir yapay zeka platformu geliştirmeyi hedeflemektedir.",
+                "amac": "İzleyici, yapay zeka destekli içerik üretiminin eğitim sektörüne getirdiği yenilikleri ve bu tür bir sistemin temel amacını kavrar.",
+                "anahtar_kelimeler": "yapay zeka, eğitim teknolojileri, otomasyon, sunum hazırlama, içerik üretimi"
+              },
+              {
+                "konu_id": 2,
+                "icerik": "Kurumsal eğitim süreçlerinde karşılaşılan yüksek maliyet, içerik üretim darboğazları, ölçeklenebilirlik sorunları ve kalite tutarsızlıkları gibi temel problemler bu bölümde ele alınır. Yapay zeka destekli platformumuzun, bu zorluklara etkin çözümler sunarak eğitim süreçlerini nasıl dönüştürebileceği açıklanır.",
+                "amac": "İzleyici, kurumsal eğitimdeki mevcut sorunları tanımlar ve yapay zeka çözümlerinin bu sorunları nasıl hafiflettiğini anlar.",
+                "anahtar_kelimeler": "kurumsal eğitim, sorunlar, maliyet, ölçeklenebilirlik, yapay zeka çözümleri, verimlilik"
+              },
+              {
+                "konu_id": 3,
+                "icerik": "Bu bölümde, eğitim materyallerinin sisteme yüklenmesinden, yapay zeka tarafından işlenerek anlamlandırılmasına ve nihayetinde görsel olarak zenginleştirilmiş sunumların oluşturulmasına kadar olan adımlar açıklanır. Retrieval-Augmented Generation (RAG) gibi anahtar teknolojilerin bu süreçteki rolü sade bir dille anlatılır.",
+                "amac": "İzleyici, yapay zeka destekli bir sunum üretim sisteminin genel çalışma mantığını ve kullandığı temel teknolojik prensipleri öğrenir.",
+                "anahtar_kelimeler": "RAG, belge işleme, içerik sentezi, sunum oluşturma, sistem adımları, temel teknoloji"
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "İçerik Üretimi1": [
+      {
+        "json": {
+          "output": {
+            "Icerik": "Bu bölüm, yapay zekanın eğitim teknolojilerindeki hızla artan rolünü ve özellikle sunum materyali hazırlama gibi zaman alıcı görevleri nasıl otomatik hale getirebileceğini anlatır. Projemiz, mevcut eğitim dokümanlarından otomatik olarak profesyonel sunumlar üreten bir yapay zeka platformu geliştirmeyi hedeflemektedir.",
+            "Script_SesFormat": "Merhabalar! Gelin, eğitim dünyasında yapay zekanın ne kadar önemli bir yer tuttuğunu birlikte keşfedelim. Günümüz eğitim teknolojileri, dersleri daha ilgi çekici hale getirmek için sürekli gelişiyor. Ancak öğretmenlerin sunum hazırlama gibi zaman alan işleri de var, değil mi? İşte burada otomasyon devreye giriyor! Bizim projemiz, bu zorlu süreci kolaylaştırmak için yapay zeka kullanarak, mevcut dokümanlardan otomatik olarak profesyonel sunumlar üreten bir platform geliştirmeyi hedefliyor. Böylece, içerik üretimi çok daha hızlı ve etkili hale gelecek, öğretmenler de derslerine daha çok odaklanabilecek. Amacımız, yapay zeka destekli bu sistemle, eğitimde yepyeni bir dönem başlatmak ve sizlere zaman kazandırmak.",
+            "KonuId": "1"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "dosya işleme1": {
+      "main": [
+        [
+          {
+            "node": "Create a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "veri standartizasyonu1": {
+      "main": [
+        [
+          {
+            "node": "konu taslağı üretimi1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "konu taslağı üretimi1": {
+      "main": [
+        [
+          {
+            "node": "Create folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "veri standartizasyonu3": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "konu taslağı üretimi1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Execute Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Slide Üretme",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slide Üretme": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Slide Üretme",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "İçerik Üretimi1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "İçerik Üretimi1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "İçerik Üretimi1": {
+      "main": [
+        [
+          {
+            "node": "Slide Üretme",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "konu taslağı üretimi1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "veri standartizasyonu3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission1": {
+      "main": [
+        [
+          {
+            "node": "dosya işleme1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document": {
+      "main": [
+        [
+          {
+            "node": "veri standartizasyonu1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "İçerik Üretimi1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "64440fe9-ae28-49cf-ac55-b22e0a2ce860",
+  "meta": {
+    "instanceId": "a3ac0f7efedaa0d446b4a1394dcd4eb54d9c4adf3e9b048bf3e92872dd3c90aa"
+  },
+  "id": "QajSHzzTehU4rW8X",
+  "tags": []
+}
